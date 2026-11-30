@@ -1,0 +1,10 @@
+{
+  "description": "Fake test accounts that exist only inside the local training lab. Not real credentials.",
+  "login_url": "/login",
+  "username_field": "username",
+  "password_field": "password",
+  "accounts": [
+    {"role": "admin", "privilege": "high", "username": "lab_admin", "password": "lab-admin-test-only"},
+    {"role": "user", "privilege": "low", "username": "lab_user", "password": "lab-user-test-only"}
+  ]
+}
