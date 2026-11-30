@@ -1,0 +1,60 @@
+# AutoSecAgent + the intentionally vulnerable training lab.
+# The lab is only reachable on the internal compose network (no host port).
+services:
+  autosecagent:
+    build: .
+    image: autosecagent:1.0.0
+    ports:
+      - "127.0.0.1:8700:8700"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LAB_HOSTS: "lab,localhost,127.0.0.1"
+      CORS_ORIGINS: "http://localhost:8700,http://127.0.0.1:8700"
+      DATA_DIR: /data
+    volumes:
+      - autosec-data:/data
+      - ./experiments/results:/app/experiments/results
+    depends_on:
+      lab:
+        condition: service_healthy
+    restart: unless-stopped
+    shm_size: "1gb"
+    security_opt:
+      - no-new-privileges:true
+
+  lab:
+    image: autosecagent:1.0.0
+    build: .
+    command: ["python", "lab/vulnerable_demo_app/app.py"]
+    environment:
+      LAB_BIND: "0.0.0.0"
+      LAB_PORT: "8090"
+    expose:
+      - "8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+  # Optional HTTPS lab (self-signed certificate): target https://lab-https:8443/ with
+  # 'accept self-signed certificate' ticked. Add lab-https to LAB_HOSTS above to use it.
+  lab-https:
+    image: autosecagent:1.0.0
+    build: .
+    command: ["python", "lab/vulnerable_demo_app/app.py", "--tls"]
+    environment:
+      LAB_BIND: "0.0.0.0"
+      LAB_PORT: "8443"
+    expose:
+      - "8443"
+    profiles: ["https"]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  autosec-data:

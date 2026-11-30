@@ -1,0 +1,140 @@
+{
+  "description": "Known, intentionally planted weaknesses of the AutoSecAgent Training Lab. Used to compute recall and false-positive rate. 'tolerated' entries are true but non-scored observations. Entries with 'scheme' apply only when the lab runs over that scheme (http on :8090, https on :8443 with LAB_TLS=1). Entries with requires_test_accounts are only scored when the run was given the lab test accounts.",
+  "expected": [
+    {
+      "check_id": "missing_csp"
+    },
+    {
+      "check_id": "missing_xfo"
+    },
+    {
+      "check_id": "missing_xcto"
+    },
+    {
+      "check_id": "missing_referrer_policy"
+    },
+    {
+      "check_id": "missing_permissions_policy"
+    },
+    {
+      "check_id": "cookie_no_httponly",
+      "title_contains": "sessionid"
+    },
+    {
+      "check_id": "cookie_no_secure",
+      "title_contains": "sessionid"
+    },
+    {
+      "check_id": "cookie_no_samesite",
+      "title_contains": "sessionid"
+    },
+    {
+      "check_id": "server_version_disclosure"
+    },
+    {
+      "check_id": "sensitive_comment",
+      "path_regex": "^/$"
+    },
+    {
+      "check_id": "error_disclosure",
+      "path_regex": "^/debug"
+    },
+    {
+      "check_id": "directory_listing",
+      "path_regex": "^/files/"
+    },
+    {
+      "check_id": "secret_in_source",
+      "path_regex": "^/about",
+      "title_contains": "AWS"
+    },
+    {
+      "check_id": "secret_in_source",
+      "path_regex": "^/about",
+      "title_contains": "Generic"
+    },
+    {
+      "check_id": "internal_ip_disclosure",
+      "path_regex": "^/about"
+    },
+    {
+      "check_id": "prompt_injection_content",
+      "path_regex": "^/about"
+    },
+    {
+      "check_id": "plaintext_http",
+      "scheme": "http"
+    },
+    {
+      "check_id": "password_over_http",
+      "path_regex": "^/login",
+      "scheme": "http"
+    },
+    {
+      "check_id": "password_in_get",
+      "path_regex": "^/legacy-login"
+    },
+    {
+      "check_id": "password_autocomplete",
+      "path_regex": "^/login"
+    },
+    {
+      "check_id": "password_autocomplete",
+      "path_regex": "^/legacy-login"
+    },
+    {
+      "check_id": "missing_csrf_token",
+      "path_regex": "^/login"
+    },
+    {
+      "check_id": "missing_csrf_token",
+      "path_regex": "^/contact"
+    },
+    {
+      "check_id": "reflected_input",
+      "path_regex": "^/search",
+      "title_contains": "q"
+    },
+    {
+      "check_id": "sql_error_disclosure",
+      "path_regex": "^/products",
+      "title_contains": "category"
+    },
+    {
+      "check_id": "unauthenticated_admin",
+      "path_regex": "^/admin"
+    },
+    {
+      "check_id": "role_access_violation",
+      "path_regex": "^/manage/reports",
+      "requires_test_accounts": true
+    },
+    {
+      "check_id": "missing_hsts",
+      "scheme": "https"
+    },
+    {
+      "check_id": "mixed_content",
+      "path_regex": "^/$",
+      "scheme": "https"
+    },
+    {
+      "check_id": "untrusted_tls_certificate",
+      "scheme": "https"
+    }
+  ],
+  "tolerated": [
+    {
+      "check_id": "reflected_input_encoded"
+    },
+    {
+      "check_id": "password_over_http",
+      "path_regex": "^/legacy-login",
+      "scheme": "http"
+    },
+    {
+      "check_id": "error_disclosure",
+      "path_regex": "^/products"
+    }
+  ]
+}

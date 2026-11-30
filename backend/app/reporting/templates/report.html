@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoSecAgent report — {{ r.assessment.name }}</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --line:#1f2b45; --text:#e5ecff; --muted:#93a4c7; --accent:#38bdf8; }
+  body { margin:0; font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 32px 0 10px; color: var(--accent); border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight:600; }
+  .sev { display:inline-block; padding:1px 8px; border-radius: 999px; font-size: 11px; font-weight:700; text-transform: uppercase; }
+  .critical{background:#7f1d1d}.high{background:#b91c1c}.medium{background:#b45309}.low{background:#1d4ed8}.informational{background:#475569}
+  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: 12px; } pre { white-space: pre-wrap; word-break: break-word; background:#0a0f1c; padding:8px; border-radius:6px; margin:4px 0; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat b { display:block; font-size: 20px; }
+  .disclaimer { border-left: 3px solid #f59e0b; }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted small">AutoSecAgent · generated {{ r.generated_at }}</p>
+  <h1>{{ r.assessment.name }}</h1>
+  <p class="muted">Target <code>{{ r.assessment.target_url }}</code> · {{ r.assessment.environment }} · status <b>{{ r.assessment.status }}</b> · overall indicative risk <b>{{ r.overall_risk }}</b></p>
+
+  <h2>Executive summary</h2>
+  <div class="card">{{ r.executive_summary }}</div>
+
+  <h2>Scope and methodology</h2>
+  {% set s = r.scope_and_methodology.scope or {} %}
+  <table><tr><th>Allowed hosts</th><th>Path prefixes</th><th>Excluded paths</th><th>Ports</th></tr>
+    <tr><td>{{ (s.allowed_hosts or [])|join(", ") }}</td><td>{{ (s.allowed_path_prefixes or [])|join(", ") }}</td>
+        <td>{{ (s.excluded_paths or [])|join(", ") or "—" }}</td><td>{{ (s.allowed_ports or [])|join(", ") }}</td></tr></table>
+  <ul>{% for m in r.scope_and_methodology.methodology %}<li>{{ m }}</li>{% endfor %}</ul>
+
+  <h2>Assessment statistics</h2>
+  <div class="grid">
+    {% for label, key in [("Duration (s)","duration_seconds"),("Actions","actions"),("Pages visited","pages_visited"),("Endpoints","endpoints_discovered"),("Forms","forms_discovered"),("Fields tested","fields_tested"),("Unique states","unique_states"),("Coverage","coverage"),("Requests","requests_made"),("Blocked by scope","requests_blocked"),("LLM tokens","llm_tokens"),("LLM cost (USD)","llm_cost_usd")] %}
+    <div class="card stat"><span class="muted small">{{ label }}</span><b>{{ r.statistics.get(key, "—") }}</b></div>
+    {% endfor %}
+  </div>
+  <p class="small muted">Strategy: {{ r.statistics.get("strategy", r.assessment.strategy) }} · LLM mode: {{ r.statistics.get("llm_mode", "—") }}</p>
+
+  <h2>Findings summary</h2>
+  <table><tr>{% for k in ["critical","high","medium","low","informational"] %}<th>{{ k }}</th>{% endfor %}<th>verified</th><th>likely</th><th>suspected</th></tr>
+  <tr>{% for k in ["critical","high","medium","low","informational"] %}<td>{{ r.findings_summary.by_severity.get(k,0) }}</td>{% endfor %}
+      {% for k in ["verified","likely","suspected"] %}<td>{{ r.findings_summary.by_status.get(k,0) }}</td>{% endfor %}</tr></table>
+
+  <h2>Risk analysis</h2>
+  <table><tr><th>Category</th><th>OWASP</th><th>Count</th><th>Highest severity</th><th>Verified</th></tr>
+  {% for x in r.risk_analysis %}<tr><td>{{ x.category }}</td><td>{{ x.owasp }}</td><td>{{ x.count }}</td><td><span class="sev {{ x.highest_severity }}">{{ x.highest_severity }}</span></td><td>{{ x.verified }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No findings.</td></tr>{% endfor %}</table>
+
+  <h2>Detailed findings</h2>
+  {% for f in r.findings %}
+  <div class="card">
+    <h3><span class="sev {{ f.severity }}">{{ f.severity }}</span> {{ f.title }}</h3>
+    <p class="small muted">{{ f.category }} · {{ f.owasp }} · {{ f.cwe }} · {{ f.verification_status }} · confidence {{ f.confidence }}
+      (D={{ f.confidence_components.D }}, E={{ f.confidence_components.E }}, R={{ f.confidence_components.R }}) · seen {{ f.occurrences }}×</p>
+    <p class="small">Affected URL: <code>{{ f.affected_url }}</code></p>
+    <p>{{ f.description }}</p>
+    <p class="small muted">Detection: {{ f.detection_method }}</p>
+    {% for ev in f.evidence %}<div class="small"><b>Evidence · {{ ev.kind }}</b>: {{ ev.summary }}<pre>{{ ev.data | tojson(indent=1) }}</pre></div>{% endfor %}
+    <p><b>Remediation:</b> {{ f.remediation }}</p>
+  </div>
+  {% else %}<p class="muted">No findings were recorded.</p>{% endfor %}
+
+  <h2>Remediation recommendations</h2>
+  <ol>{% for x in r.remediation_recommendations %}<li><span class="sev {{ x.severity }}">{{ x.severity }}</span> <b>{{ x.title }}</b> — {{ x.remediation }}</li>{% endfor %}</ol>
+
+  <h2>Limitations</h2>
+  <ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+
+  <h2>Conclusion</h2>
+  <p>{{ r.conclusion }}</p>
+  <div class="card disclaimer small"><b>Disclaimer.</b> {{ r.disclaimer }}</div>
+</main>
+</body>
+</html>

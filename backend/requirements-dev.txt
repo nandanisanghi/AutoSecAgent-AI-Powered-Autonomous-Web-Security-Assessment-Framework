@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.3.4
+pytest-asyncio==0.25.0
+# lab only: self-signed certificate for the HTTPS training-lab scenario
+cryptography==44.0.0
