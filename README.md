@@ -150,11 +150,9 @@ Copy `.env.example` to `.env`. Important variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OPENAI_API_KEY` | empty | Enables LLM decisions. Empty means the labelled MDP fallback |
 | `OPENAI_MODEL` | `gpt-4o-mini` | Model name (configurable) |
 | `LLM_INPUT_COST_PER_MILLION` / `LLM_OUTPUT_COST_PER_MILLION` | 0.15 / 0.60 | Cost estimate rates. Set them to your model's pricing |
 | `LAB_HOSTS` | `localhost,127.0.0.1,::1` | Hosts allowed for the local lab environment (private IPs allowed) |
-| `AUTHORIZED_REMOTE_HOSTS` | empty | Explicitly authorized staging/remote hosts (public IPs only) |
 | `API_PORT` | 8700 | API port, which is also never a valid target |
 | `REQUEST_DELAY_MS`, `MAX_REQUESTS_PER_ASSESSMENT` | 100, 400 | Target protection |
 | `MAX_CONCURRENT_ASSESSMENTS` | 2 | Concurrency limit |
